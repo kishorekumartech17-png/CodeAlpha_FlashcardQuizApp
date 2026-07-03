@@ -1,0 +1,329 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f3f4f6;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:500px;
+    background:#fff;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.card{
+    background:#eef5ff;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#question{
+    color:#222;
+    margin-bottom:15px;
+}
+
+#answer{
+    margin:15px 0;
+    color:#0b7a28;
+    font-weight:bold;
+}
+
+.hide{
+    display:none;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin:5px;
+    background:#007bff;
+    color:white;
+    transition:.3s;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.nav{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+input,textarea{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+    font-size:15px;
+}
+
+textarea{
+    resize:none;
+    height:90px;
+}
+
+hr{
+    margin:20px 0;
+}
+
+.flash-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f7f7f7;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+.flash-item span{
+    flex:1;
+    font-weight:bold;
+}
+
+.actions button{
+    padding:6px 10px;
+    font-size:14px;
+}
+
+.edit{
+    background:#28a745;
+}
+
+.edit:hover{
+    background:#1f7c34;
+}
+
+.delete{
+    background:#dc3545;
+}
+
+.delete:hover{
+    background:#b52a37;
+}
+
+@media(max-width:500px){
+
+    .nav{
+        flex-direction:column;
+    }
+
+    .nav button{
+        width:100%;
+    }
+
+}
+
+
+
+
+let flashcards = JSON.parse(localStorage.getItem("flashcards")) || [
+    {
+        question: "What is HTML?",
+        answer: "HTML is the standard markup language for creating web pages."
+    },
+    {
+        question: "What is CSS?",
+        answer: "CSS is used to style web pages."
+    },
+    {
+        question: "What is JavaScript?",
+        answer: "JavaScript makes web pages interactive."
+    }
+];
+
+let currentIndex = 0;
+let editIndex = -1;
+
+const question = document.getElementById("question");
+const answer = document.getElementById("answer");
+const showBtn = document.getElementById("showBtn");
+
+const questionInput = document.getElementById("questionInput");
+const answerInput = document.getElementById("answerInput");
+
+const saveBtn = document.getElementById("saveBtn");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+const flashcardList = document.getElementById("flashcardList");
+
+function saveLocal() {
+    localStorage.setItem("flashcards", JSON.stringify(flashcards));
+}
+
+function displayCard() {
+
+    if (flashcards.length === 0) {
+        question.innerText = "No Flashcards Available";
+        answer.innerText = "";
+        answer.classList.add("hide");
+        return;
+    }
+
+    question.innerText = flashcards[currentIndex].question;
+    answer.innerText = flashcards[currentIndex].answer;
+    answer.classList.add("hide");
+    showBtn.innerText = "Show Answer";
+}
+
+showBtn.onclick = () => {
+
+    if (answer.classList.contains("hide")) {
+        answer.classList.remove("hide");
+        showBtn.innerText = "Hide Answer";
+    } else {
+        answer.classList.add("hide");
+        showBtn.innerText = "Show Answer";
+    }
+
+};
+
+nextBtn.onclick = () => {
+
+    if (flashcards.length === 0) return;
+
+    currentIndex++;
+
+    if (currentIndex >= flashcards.length)
+        currentIndex = 0;
+
+    displayCard();
+
+};
+
+prevBtn.onclick = () => {
+
+    if (flashcards.length === 0) return;
+
+    currentIndex--;
+
+    if (currentIndex < 0)
+        currentIndex = flashcards.length - 1;
+
+    displayCard();
+
+};
+
+saveBtn.onclick = () => {
+
+    const q = questionInput.value.trim();
+    const a = answerInput.value.trim();
+
+    if (q === "" || a === "") {
+        alert("Please enter Question and Answer");
+        return;
+    }
+
+    if (editIndex === -1) {
+
+        flashcards.push({
+            question: q,
+            answer: a
+        });
+
+    } else {
+
+        flashcards[editIndex] = {
+            question: q,
+            answer: a
+        };
+
+        editIndex = -1;
+        saveBtn.innerText = "Save Flashcard";
+    }
+
+    questionInput.value = "";
+    answerInput.value = "";
+
+    saveLocal();
+    renderList();
+
+    currentIndex = flashcards.length - 1;
+    displayCard();
+
+};
+
+function renderList() {
+
+    flashcardList.innerHTML = "";
+
+    flashcards.forEach((card, index) => {
+
+        flashcardList.innerHTML += `
+        <div class="flash-item">
+            <span>${card.question}</span>
+
+            <div class="actions">
+
+                <button class="edit" onclick="editCard(${index})">
+                    Edit
+                </button>
+
+                <button class="delete" onclick="deleteCard(${index})">
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+        `;
+
+    });
+
+}
+
+function editCard(index) {
+
+    questionInput.value = flashcards[index].question;
+    answerInput.value = flashcards[index].answer;
+
+    editIndex = index;
+
+    saveBtn.innerText = "Update Flashcard";
+
+}
+
+function deleteCard(index) {
+
+    if (!confirm("Delete this flashcard?"))
+        return;
+
+    flashcards.splice(index, 1);
+
+    if (currentIndex >= flashcards.length)
+        currentIndex = 0;
+
+    saveLocal();
+    renderList();
+    displayCard();
+
+}
+
+renderList();
+displayCard();
